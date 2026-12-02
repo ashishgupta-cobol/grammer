@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kid's English Grammar Quiz Studio</title>
+  <link rel="stylesheet" href="styles.css?v=20261202b" />
+</head>
+<body>
+  <!-- Top Watercolor-Inspired Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge">✏️</span>
+        <div>
+          <h1>English Grammar Quiz Studio</h1>
+          <p class="subtitle">Grade 3–4 Practice • Click an answer to see why!</p>
+        </div>
+      </div>
+
+      <div class="header-actions no-print">
+        <button id="btn-add-topic" class="btn btn-primary">+ Add Grammar Topic</button>
+        <button id="btn-print" class="btn btn-secondary" title="Print as paper worksheet">🖨️ Print Worksheet</button>
+        <button id="btn-export" class="btn btn-secondary" title="Download this quiz as JSON">📥 Export JSON</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Topic Selector Tabs -->
+    <section class="topic-bar no-print" aria-label="Grammar Topics">
+      <div id="topic-tabs" class="topic-tabs"></div>
+    </section>
+
+    <!-- Active Topic Banner + Scoreboard -->
+    <section class="topic-hero" id="topic-hero">
+      <div class="hero-left">
+        <div class="hero-title-row">
+          <span id="hero-icon" class="hero-icon">☀️</span>
+          <div>
+            <span id="hero-level" class="level-pill">Grade 3–4</span>
+            <h2 id="hero-title">Simple Present Tense</h2>
+          </div>
+        </div>
+        <p id="hero-desc" class="hero-desc"></p>
+        <div class="quick-rule-box">
+          <strong>💡 Quick Kid Rule:</strong> <span id="hero-rule"></span>
+        </div>
+      </div>
+
+      <div class="scoreboard no-print">
+        <div class="score-stat">
+          <span class="score-num" id="stat-answered">0 / 30</span>
+          <span class="score-label">Answered</span>
+        </div>
+        <div class="score-stat score-good">
+          <span class="score-num" id="stat-correct">0</span>
+          <span class="score-label">Right 🎉</span>
+        </div>
+        <div class="score-stat score-stars">
+          <span class="score-num" id="stat-stars">☆☆☆</span>
+          <span class="score-label">Stars</span>
+        </div>
+        <div class="progress-wrap">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls: Format Filter, Shuffle, Reset -->
+    <section class="controls-bar no-print">
+      <div class="format-filters" role="group" aria-label="Question format filter">
+        <button class="filter-pill active" data-format="all">All Formats</button>
+        <button class="filter-pill" data-format="blank">✏️ Fill in the Blank</button>
+        <button class="filter-pill" data-format="clue">🔍 Word Clue</button>
+        <button class="filter-pill" data-format="sentence">📝 Pick the Sentence</button>
+      </div>
+
+      <div class="quiz-actions">
+        <label class="print-key-toggle">
+          <input type="checkbox" id="toggle-print-key" checked />
+          Include Answer Key on Print
+        </label>
+        <button id="btn-shuffle" class="btn btn-ghost">🔀 Shuffle</button>
+        <button id="btn-reset" class="btn btn-ghost">🔄 Try Again</button>
+      </div>
+    </section>
+
+    <!-- Completion Banner (shows when all questions in view are answered) -->
+    <section id="completion-banner" class="completion-banner hidden no-print">
+      <div class="completion-emoji" id="completion-emoji">🏆</div>
+      <div>
+        <h3 id="completion-title">Awesome Job!</h3>
+        <p id="completion-msg"></p>
+      </div>
+      <button id="btn-celebrate-reset" class="btn btn-primary">Play Again</button>
+    </section>
+
+    <!-- Questions List -->
+    <section id="questions-container" class="questions-grid"></section>
+
+    <!-- Print-only Answer Key -->
+    <section id="print-answer-key" class="print-only answer-key-section"></section>
+  </main>
+
+  <!-- Add New Grammar Topic Modal -->
+  <div id="topic-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">➕ Add a New Grammar Topic</h3>
+        <button id="btn-close-modal" class="close-btn" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-hint">
+          Type any grammar topic (for example: <strong>Prepositions</strong>, <strong>Articles</strong>, <strong>Pronouns</strong>, <strong>Adjectives</strong>, <strong>Conjunctions</strong>, or <strong>Singular &amp; Plural</strong>) to generate a 25–30 question Grade 3–4 quiz!
+        </p>
+
+        <div class="input-row">
+          <input type="text" id="new-topic-input" placeholder="e.g. Prepositions, Articles, Adverbs..." />
+          <button id="btn-generate-topic" class="btn btn-primary">✨ Generate Quiz</button>
+        </div>
+
+        <div class="quick-chips">
+          <span class="chips-label">Instant Topics (25–30 Qs each):</span>
+          <button class="chip-btn" data-topic="Verbs">⚡ Verbs</button>
+          <button class="chip-btn" data-topic="Adverbs">🐢 Adverbs</button>
+          <button class="chip-btn" data-topic="Prepositions">📍 Prepositions</button>
+          <button class="chip-btn" data-topic="Articles (a, an, the)">🏷️ Articles (a, an, the)</button>
+          <button class="chip-btn" data-topic="Pronouns">🧑‍🤝‍🧑 Pronouns</button>
+          <button class="chip-btn" data-topic="Adjectives">🎨 Adjectives</button>
+          <button class="chip-btn" data-topic="Conjunctions">🔗 Conjunctions</button>
+          <button class="chip-btn" data-topic="Singular & Plural Nouns">🍎 Singular &amp; Plural</button>
+        </div>
+
+        <div id="generator-status" class="status-box hidden"></div>
+
+        <details class="advanced-box">
+          <summary>🤖 Generate ANY custom topic with Gemini AI or Import JSON</summary>
+          <div class="advanced-content">
+            <label for="gemini-key-input">Optional Gemini API Key (saved only in your browser):</label>
+            <input type="password" id="gemini-key-input" placeholder="AIza... (needed only for topics outside the instant library)" />
+            <hr />
+            <label for="json-import-input">Or paste a Quiz JSON file:</label>
+            <textarea id="json-import-input" rows="4" placeholder='{"title": "Adverbs", "questions": [...]}'></textarea>
+            <button id="btn-import-json" class="btn btn-secondary" style="margin-top:8px;">Import JSON Topic</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/core_topics.js?v=20261202b"></script>
+  <script src="data/topic_generator.js?v=20261202b"></script>
+  <script src="app.js?v=20261202b"></script>
+</body>
+</html>
