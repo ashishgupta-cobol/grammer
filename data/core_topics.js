@@ -1344,5 +1344,269 @@ window.CORE_GRAMMAR_TOPICS = [
         reason: "Bring → brought → 'brought' (never 'bringed')!"
       }
     ]
+  },
+
+  {
+    id: "aux-main-verbs",
+    title: "Auxiliary & Main Verbs",
+    icon: "🤝",
+    color: "#d946ef",
+    level: "Grade 3–4",
+    description: "Spot the helping (auxiliary) verb and the main action verb working together in a sentence!",
+    quickRule: "An Auxiliary (Helping) Verb (is, am, are, was, were, has, have, had, will, shall, can, do, does, did) helps the Main Verb (the real action word like playing, eaten, go). Example: 'She is reading' → 'is' = helping verb, 'reading' = main verb!",
+    questions: [
+      {
+        id: "amv-1",
+        format: "clue",
+        prompt: "Find the AUXILIARY (helping) verb in: 'The puppy is chasing a yellow butterfly.'",
+        options: ["puppy", "is", "chasing"],
+        answer: 1,
+        reason: "'is' is the helping verb that teams up with the main action word 'chasing'!"
+      },
+      {
+        id: "amv-2",
+        format: "clue",
+        prompt: "Find the MAIN verb in: 'The puppy is chasing a yellow butterfly.'",
+        options: ["puppy", "is", "chasing"],
+        answer: 2,
+        reason: "'chasing' is the main verb because it tells us the real action the puppy is doing!"
+      },
+      {
+        id: "amv-3",
+        format: "clue",
+        prompt: "Find the AUXILIARY (helping) verb in: 'We have finished our science homework.'",
+        options: ["We", "have", "finished"],
+        answer: 1,
+        reason: "'have' is the helping verb that comes before the main verb 'finished'!"
+      },
+      {
+        id: "amv-4",
+        format: "clue",
+        prompt: "Find the MAIN verb in: 'Meera was painting a bright rainbow.'",
+        options: ["was", "painting", "rainbow"],
+        answer: 1,
+        reason: "'painting' is the main action Meera was doing! ('was' is the helping verb.)"
+      },
+      {
+        id: "amv-5",
+        format: "clue",
+        prompt: "Find the AUXILIARY (helping) verb in: 'They will visit the zoo next Sunday.'",
+        options: ["will", "visit", "next"],
+        answer: 0,
+        reason: "'will' is the helping verb that tells us the action 'visit' happens in the future!"
+      },
+      {
+        id: "amv-6",
+        format: "clue",
+        prompt: "Find the MAIN verb in: 'Rohan can swim across the pool.'",
+        options: ["Rohan", "can", "swim"],
+        answer: 2,
+        reason: "'swim' is the main action word! ('can' is the helping verb.)"
+      },
+      {
+        id: "amv-7",
+        format: "clue",
+        prompt: "Find the AUXILIARY (helping) verb in: 'The birds are chirping in the mango tree.'",
+        options: ["birds", "are", "chirping"],
+        answer: 1,
+        reason: "'are' is the helping verb that pairs with the main verb 'chirping'!"
+      },
+      {
+        id: "amv-8",
+        format: "clue",
+        prompt: "Find the MAIN verb in: 'Grandpa has watered all the rose plants.'",
+        options: ["has", "watered", "plants"],
+        answer: 1,
+        reason: "'watered' is the main action Grandpa did! ('has' is the helping verb.)"
+      },
+      {
+        id: "amv-9",
+        format: "clue",
+        prompt: "Find the AUXILIARY (helping) verb in: 'Did you pack your water bottle?'",
+        options: ["Did", "you", "pack"],
+        answer: 0,
+        reason: "'Did' is the helping verb at the start of the question, helping the main verb 'pack'!"
+      },
+      {
+        id: "amv-10",
+        format: "clue",
+        prompt: "Find the MAIN verb in: 'She does not like bitter gourd.'",
+        options: ["does", "not", "like"],
+        answer: 2,
+        reason: "'like' is the main verb! ('does' is the helping verb.)"
+      },
+      {
+        id: "amv-11",
+        format: "clue",
+        prompt: "Find BOTH the auxiliary verb and main verb in: 'I am baking cookies with Mom.'",
+        options: ["I + cookies", "am + baking", "baking + Mom"],
+        answer: 1,
+        reason: "'am' (helping verb) + 'baking' (main verb) work together!"
+      },
+      {
+        id: "amv-12",
+        format: "clue",
+        prompt: "Find BOTH the auxiliary verb and main verb in: 'The boys were kicking the football.'",
+        options: ["were + kicking", "boys + were", "kicking + football"],
+        answer: 0,
+        reason: "'were' (helping verb) + 'kicking' (main verb) tell us what the boys were doing!"
+      },
+      {
+        id: "amv-13",
+        format: "clue",
+        prompt: "Find BOTH the auxiliary verb and main verb in: 'We shall clean our classroom.'",
+        options: ["We + shall", "shall + clean", "clean + classroom"],
+        answer: 1,
+        reason: "'shall' is the helping verb and 'clean' is the main action word!"
+      },
+      {
+        id: "amv-14",
+        format: "clue",
+        prompt: "Find BOTH the auxiliary verb and main verb in: 'The baby has drunk all the milk.'",
+        options: ["baby + has", "has + drunk", "drunk + milk"],
+        answer: 1,
+        reason: "'has' (helping verb) + 'drunk' (main verb)!"
+      },
+      {
+        id: "amv-15",
+        format: "blank",
+        prompt: "Choose the right auxiliary verb: The stars ______ (are / is / am) twinkling brightly.",
+        options: ["are", "is", "am"],
+        answer: 0,
+        reason: "'The stars' is plural (more than one), so we use the helping verb 'are'!"
+      },
+      {
+        id: "amv-16",
+        format: "blank",
+        prompt: "Choose the right auxiliary verb: I ______ (have / has / is) lost my favourite eraser.",
+        options: ["have", "has", "is"],
+        answer: 0,
+        reason: "With 'I', we always use the helping verb 'have' before 'lost'!"
+      },
+      {
+        id: "amv-17",
+        format: "blank",
+        prompt: "Choose the right auxiliary verb: Sonia ______ (does / do / are) not watch TV late at night.",
+        options: ["does", "do", "are"],
+        answer: 0,
+        reason: "Sonia is one girl (singular), so we use 'does'!"
+      },
+      {
+        id: "amv-18",
+        format: "blank",
+        prompt: "Choose the right auxiliary verb: Yesterday, we ______ (were / was / are) cheering for our team.",
+        options: ["were", "was", "are"],
+        answer: 0,
+        reason: "'Yesterday' is in the past, and 'we' takes 'were'!"
+      },
+      {
+        id: "amv-19",
+        format: "blank",
+        prompt: "Choose the right main verb: The baker is ______ (bake / baking / baked) fresh bread.",
+        options: ["bake", "baking", "baked"],
+        answer: 1,
+        reason: "After the helping verb 'is', we use the -ing main verb 'baking'!"
+      },
+      {
+        id: "amv-20",
+        format: "blank",
+        prompt: "Choose the right main verb: Have you ______ (see / saw / seen) my red cap?",
+        options: ["see", "saw", "seen"],
+        answer: 2,
+        reason: "After the helping verb 'Have', we use 'seen' (never 'saw')!"
+      },
+      {
+        id: "amv-21",
+        format: "blank",
+        prompt: "Choose the right main verb: Aarav will ______ (play / played / playing) cricket tomorrow.",
+        options: ["play", "played", "playing"],
+        answer: 0,
+        reason: "After the helping verb 'will', always use the plain main verb 'play'!"
+      },
+      {
+        id: "amv-22",
+        format: "blank",
+        prompt: "Choose the right auxiliary verb: ______ (Do / Does / Is) monkeys like bananas?",
+        options: ["Do", "Does", "Is"],
+        answer: 0,
+        reason: "'Monkeys' is plural (more than one), so we use 'Do'!"
+      },
+      {
+        id: "amv-23",
+        format: "blank",
+        prompt: "Choose the right auxiliary verb: My sister ______ (has / have / are) drawn a lovely peacock.",
+        options: ["has", "have", "are"],
+        answer: 0,
+        reason: "'My sister' is one person, so we use 'has'!"
+      },
+      {
+        id: "amv-24",
+        format: "clue",
+        prompt: "Which sentence has ONLY a main verb (NO auxiliary/helping verb)?",
+        options: ["The cat is sleeping.", "The cat slept on the mat.", "The cat will sleep."],
+        answer: 1,
+        reason: "'slept' stands all by itself as the main verb—there is no helping verb before it!"
+      },
+      {
+        id: "amv-25",
+        format: "clue",
+        prompt: "Which sentence has BOTH an auxiliary verb AND a main verb?",
+        options: ["Birds fly in the sky.", "Birds are flying in the sky.", "Birds flew away."],
+        answer: 1,
+        reason: "'are' (helping verb) + 'flying' (main verb) are both in 'Birds are flying in the sky'!"
+      },
+      {
+        id: "amv-26",
+        format: "clue",
+        prompt: "In 'He had forgotten his umbrella', which word is the AUXILIARY (helping) verb?",
+        options: ["He", "had", "forgotten"],
+        answer: 1,
+        reason: "'had' is the helping verb that comes before the main verb 'forgotten'!"
+      },
+      {
+        id: "amv-27",
+        format: "clue",
+        prompt: "In 'We must obey traffic rules', which word is the MAIN verb?",
+        options: ["We", "must", "obey"],
+        answer: 2,
+        reason: "'obey' is the main action! ('must' is a helping verb.)"
+      },
+      {
+        id: "amv-28",
+        format: "sentence",
+        prompt: "Pick the sentence that uses the auxiliary verb and main verb correctly:",
+        options: [
+          "The children is laughing happily.",
+          "The children are laughing happily.",
+          "The children am laughing happily."
+        ],
+        answer: 1,
+        reason: "'The children' is plural, so 'are' is the right helping verb for 'laughing'!"
+      },
+      {
+        id: "amv-29",
+        format: "sentence",
+        prompt: "Pick the sentence that uses the auxiliary verb and main verb correctly:",
+        options: [
+          "She has wrote a neat letter.",
+          "She has write a neat letter.",
+          "She has written a neat letter."
+        ],
+        answer: 2,
+        reason: "After the helping verb 'has', use the past participle 'written'!"
+      },
+      {
+        id: "amv-30",
+        format: "sentence",
+        prompt: "Pick the sentence that uses the auxiliary verb and main verb correctly:",
+        options: [
+          "Did he finished his lunch?",
+          "Did he finish his lunch?",
+          "Does he finished his lunch?"
+        ],
+        answer: 1,
+        reason: "After the helping verb 'Did', always use the plain main verb 'finish' (not 'finished')!"
+      }
+    ]
   }
 ];
