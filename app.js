@@ -13,14 +13,21 @@
   let activeTopicId = allTopics[0]?.id || "";
   let activeFormat = "all";
   let isShuffled = false;
-  // Map of questionId -> selected option index
-  let userAnswers = {};
+  let activeSetIndex = 0; // 0 = Set 1, 1 = Set 2, 2+ = Fresh Mix
+  let originalQuestionsMap = {};
+  let userAnswers = {}; // questionId -> selected option index (locked once chosen)
+  let submittedTopics = {}; // topicId -> boolean
   let shuffledOrder = {};
+
+  allTopics.forEach((t) => {
+    originalQuestionsMap[t.id] = t.questions.slice();
+  });
 
   // DOM Elements
   const topicTabsEl = document.getElementById("topic-tabs");
   const heroIconEl = document.getElementById("hero-icon");
   const heroLevelEl = document.getElementById("hero-level");
+  const heroSetBadgeEl = document.getElementById("hero-set-badge");
   const heroTitleEl = document.getElementById("hero-title");
   const heroDescEl = document.getElementById("hero-desc");
   const heroRuleEl = document.getElementById("hero-rule");
@@ -36,6 +43,12 @@
   const completionTitle = document.getElementById("completion-title");
   const completionMsg = document.getElementById("completion-msg");
   const completionEmoji = document.getElementById("completion-emoji");
+
+  const submitBarEl = document.getElementById("submit-bar");
+  const submitStatusTextEl = document.getElementById("submit-status-text");
+  const btnSubmitQuiz = document.getElementById("btn-submit-quiz");
+  const btnReset = document.getElementById("btn-reset");
+  const btnRefreshQuestions = document.getElementById("btn-refresh-questions");
 
   // Modal Elements
   const topicModal = document.getElementById("topic-modal");
@@ -115,6 +128,9 @@
 
     heroIconEl.textContent = topic.icon || "📘";
     heroLevelEl.textContent = topic.level || "Grade 3–4";
+    const setMod = activeSetIndex % 3;
+    heroSetBadgeEl.textContent =
+      setMod === 0 ? "Set 1" : setMod === 1 ? "Set 2 (New!)" : "Fresh Mix (30 Qs)";
     heroTitleEl.textContent = topic.title;
     heroDescEl.textContent = topic.description || "";
     heroRuleEl.textContent = topic.quickRule || "";
@@ -122,7 +138,8 @@
     const visibleQuestions = getVisibleQuestions(topic);
     renderQuestions(visibleQuestions);
     renderPrintAnswerKey(visibleQuestions, topic.title);
-    updateScoreboard(visibleQuestions);
+    updateScoreboard(topic);
+    updateSubmitAndResetState(topic);
   }
 
   function renderQuestions(questions) {
@@ -147,7 +164,10 @@
       card.innerHTML = `
         <div class="q-header">
           <span class="q-num">Question ${idx + 1}</span>
-          <span class="q-format-badge">${formatLabel}</span>
+          <div class="q-badges">
+            ${isAnswered ? '<span class="q-locked-badge">🔒 Locked</span>' : ""}
+            <span class="q-format-badge">${formatLabel}</span>
+          </div>
         </div>
         <p class="q-prompt">${escapeHtml(q.prompt)}</p>
         <div class="options-list" role="radiogroup" aria-label="Question ${idx + 1}"></div>
@@ -157,7 +177,7 @@
       const optionsList = card.querySelector(".options-list");
       q.options.forEach((optText, optIdx) => {
         const label = document.createElement("label");
-        label.className = "option-label";
+        label.className = "option-label" + (isAnswered ? " opt-disabled" : "");
 
         if (isAnswered) {
           if (optIdx === q.answer) label.classList.add("opt-correct");
@@ -169,12 +189,15 @@
         radio.name = `q-${q.id}`;
         radio.value = String(optIdx);
         radio.checked = chosen === optIdx;
+        radio.disabled = isAnswered;
 
         radio.addEventListener("change", () => {
+          if (userAnswers[q.id] !== undefined) return; // Already locked
           userAnswers[q.id] = optIdx;
           updateSingleCard(card, q, optIdx);
-          const visible = getVisibleQuestions(getActiveTopic());
-          updateScoreboard(visible);
+          const topic = getActiveTopic();
+          updateScoreboard(topic);
+          updateSubmitAndResetState(topic);
         });
 
         const span = document.createElement("span");
@@ -198,9 +221,23 @@
     card.classList.remove("is-correct", "is-wrong");
     card.classList.add(isRight ? "is-correct" : "is-wrong");
 
+    // Add Locked badge if not already present
+    const badgesEl = card.querySelector(".q-badges");
+    if (badgesEl && !badgesEl.querySelector(".q-locked-badge")) {
+      const lockBadge = document.createElement("span");
+      lockBadge.className = "q-locked-badge";
+      lockBadge.textContent = "🔒 Locked";
+      badgesEl.prepend(lockBadge);
+    }
+
+    // Lock all radio buttons in this question so the answer cannot be changed
     const labels = card.querySelectorAll(".option-label");
     labels.forEach((lbl, idx) => {
       lbl.classList.remove("opt-correct", "opt-wrong");
+      lbl.classList.add("opt-disabled");
+      const radio = lbl.querySelector('input[type="radio"]');
+      if (radio) radio.disabled = true;
+
       if (idx === q.answer) lbl.classList.add("opt-correct");
       else if (idx === chosenIdx && !isRight) lbl.classList.add("opt-wrong");
     });
@@ -225,17 +262,21 @@
     `;
   }
 
-  function updateScoreboard(visibleQuestions) {
-    const total = visibleQuestions.length;
+  function getTopicStats(topic) {
+    const total = topic.questions.length;
     let answered = 0;
     let correct = 0;
-
-    visibleQuestions.forEach((q) => {
+    topic.questions.forEach((q) => {
       if (userAnswers[q.id] !== undefined) {
         answered++;
         if (userAnswers[q.id] === q.answer) correct++;
       }
     });
+    return { total, answered, correct };
+  }
+
+  function updateScoreboard(topic) {
+    const { total, answered, correct } = getTopicStats(topic);
 
     statAnsweredEl.textContent = `${answered} / ${total}`;
     statCorrectEl.textContent = String(correct);
@@ -252,24 +293,48 @@
     }
     statStarsEl.textContent = stars;
 
-    if (total > 0 && answered === total) {
+    const isSubmitted = !!submittedTopics[topic.id];
+    if (isSubmitted && total > 0 && answered === total) {
       const finalPct = Math.round((correct / total) * 100);
       completionBanner.classList.remove("hidden");
       if (finalPct >= 85) {
         completionEmoji.textContent = "🏆";
-        completionTitle.textContent = `Superstar! ${correct} out of ${total} right!`;
-        completionMsg.textContent = "You nailed this grammar topic! Try another topic or shuffle for a fresh round.";
+        completionTitle.textContent = `Superstar! ${correct} out of ${total} right (${finalPct}%)!`;
+        completionMsg.textContent = "Quiz submitted! You nailed this grammar topic! Click 'Try Again' or '✨ New Questions' for a fresh sheet.";
       } else if (finalPct >= 60) {
         completionEmoji.textContent = "🌟";
-        completionTitle.textContent = `Nice Work! ${correct} out of ${total} right!`;
-        completionMsg.textContent = "Read the yellow 'Simple Reason' boxes on any tricky ones, then play again!";
+        completionTitle.textContent = `Nice Work! ${correct} out of ${total} right (${finalPct}%)!`;
+        completionMsg.textContent = "Quiz submitted! Check the yellow 'Simple Reason' boxes on any tricky ones, then click 'Try Again' or '✨ New Questions'.";
       } else {
         completionEmoji.textContent = "💪";
-        completionTitle.textContent = `Good Practice! ${correct} out of ${total} right.`;
-        completionMsg.textContent = "You learned a lot today! Hit 'Play Again' and see your score jump!";
+        completionTitle.textContent = `Good Practice! ${correct} out of ${total} right (${finalPct}%).`;
+        completionMsg.textContent = "Quiz submitted! You learned a lot today—hit 'Try Again' or '✨ New Questions' and see your score jump!";
       }
     } else {
       completionBanner.classList.add("hidden");
+    }
+  }
+
+  function updateSubmitAndResetState(topic) {
+    const { total, answered } = getTopicStats(topic);
+    const isSubmitted = !!submittedTopics[topic.id];
+
+    if (isSubmitted) {
+      submitBarEl.classList.remove("ready");
+      submitStatusTextEl.textContent = "✅ Quiz submitted! You can now click 'Try Again' or '✨ New Questions'.";
+      btnSubmitQuiz.disabled = true;
+      btnReset.disabled = false;
+    } else if (total > 0 && answered === total) {
+      submitBarEl.classList.add("ready");
+      submitStatusTextEl.textContent = `🎉 All ${total} questions answered! Press Submit Quiz to finish.`;
+      btnSubmitQuiz.disabled = false;
+      btnReset.disabled = true;
+    } else {
+      submitBarEl.classList.remove("ready");
+      const filterHint = activeFormat !== "all" ? " (Switch to 'All Formats' to see remaining questions)" : "";
+      submitStatusTextEl.textContent = `🔒 Answer all ${total} questions to unlock Submit (${answered} / ${total} answered)${filterHint}`;
+      btnSubmitQuiz.disabled = true;
+      btnReset.disabled = true;
     }
   }
 
@@ -289,13 +354,46 @@
 
   function resetCurrentQuiz() {
     const topic = getActiveTopic();
-    if (!topic) return;
+    if (!topic || !submittedTopics[topic.id]) return;
     topic.questions.forEach((q) => delete userAnswers[q.id]);
+    delete submittedTopics[topic.id];
+    renderActiveTopic();
+  }
+
+  function refreshAllSheetsQuestions() {
+    activeSetIndex += 1;
+    const refreshBank = window.REFRESH_QUESTION_SETS || {};
+
+    allTopics.forEach((topic) => {
+      const set1 = originalQuestionsMap[topic.id] || topic.questions.slice();
+      const set2 = refreshBank[topic.id];
+
+      if (set2 && set2.length > 0) {
+        if (activeSetIndex % 3 === 1) {
+          topic.questions = set2.slice();
+        } else if (activeSetIndex % 3 === 2) {
+          const combined = [...set1, ...set2].sort(() => Math.random() - 0.5);
+          topic.questions = combined.slice(0, Math.min(30, combined.length));
+        } else {
+          topic.questions = set1.slice();
+        }
+      } else {
+        // Custom/blueprint topic without Set 2: shuffle its questions for a fresh sheet
+        topic.questions = set1.slice().sort(() => Math.random() - 0.5);
+      }
+    });
+
+    userAnswers = {};
+    submittedTopics = {};
+    shuffledOrder = {};
+    activeFormat = "all";
+    updateFormatPills();
+    renderTopicTabs();
     renderActiveTopic();
   }
 
   function addTopicToApp(topicObj) {
-    // Replace if same id exists, otherwise append
+    originalQuestionsMap[topicObj.id] = topicObj.questions.slice();
     const existingIdx = allTopics.findIndex((t) => t.id === topicObj.id);
     if (existingIdx >= 0) {
       allTopics[existingIdx] = topicObj;
@@ -318,7 +416,6 @@
       return;
     }
 
-    // 1. Check built-in instant blueprints first
     const blueprint = window.findTopicBlueprint(name);
     if (blueprint) {
       addTopicToApp(blueprint);
@@ -326,7 +423,6 @@
       return;
     }
 
-    // 2. Otherwise check if Gemini API key is provided
     const apiKey = geminiKeyInput.value.trim();
     if (!apiKey) {
       showStatus(
@@ -374,6 +470,8 @@
       });
     });
 
+    btnRefreshQuestions.addEventListener("click", refreshAllSheetsQuestions);
+
     document.getElementById("btn-shuffle").addEventListener("click", () => {
       isShuffled = !isShuffled;
       if (isShuffled) {
@@ -384,8 +482,20 @@
       renderActiveTopic();
     });
 
-    document.getElementById("btn-reset").addEventListener("click", resetCurrentQuiz);
+    btnReset.addEventListener("click", resetCurrentQuiz);
     document.getElementById("btn-celebrate-reset").addEventListener("click", resetCurrentQuiz);
+
+    btnSubmitQuiz.addEventListener("click", () => {
+      const topic = getActiveTopic();
+      if (!topic) return;
+      const { total, answered } = getTopicStats(topic);
+      if (answered < total) return;
+
+      submittedTopics[topic.id] = true;
+      updateScoreboard(topic);
+      updateSubmitAndResetState(topic);
+      completionBanner.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
 
     document.getElementById("btn-print").addEventListener("click", () => {
       const topic = getActiveTopic();

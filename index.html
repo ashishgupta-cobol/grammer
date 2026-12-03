@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kid's English Grammar Quiz Studio</title>
-  <link rel="stylesheet" href="styles.css?v=20261203" />
+  <link rel="stylesheet" href="styles.css?v=20261203b" />
 </head>
 <body>
   <!-- Top Watercolor-Inspired Header -->
@@ -39,6 +39,7 @@
           <span id="hero-icon" class="hero-icon">☀️</span>
           <div>
             <span id="hero-level" class="level-pill">Grade 3–4</span>
+            <span id="hero-set-badge" class="set-pill">Set 1</span>
             <h2 id="hero-title">Simple Present Tense</h2>
           </div>
         </div>
@@ -81,8 +82,9 @@
           <input type="checkbox" id="toggle-print-key" checked />
           Include Answer Key on Print
         </label>
+        <button id="btn-refresh-questions" class="btn btn-ghost" title="Load a brand-new set of questions for all sheets">✨ New Questions</button>
         <button id="btn-shuffle" class="btn btn-ghost">🔀 Shuffle</button>
-        <button id="btn-reset" class="btn btn-ghost">🔄 Try Again</button>
+        <button id="btn-reset" class="btn btn-ghost" disabled title="Answer all questions and press Submit first">🔄 Try Again</button>
       </div>
     </section>
 
@@ -98,6 +100,14 @@
 
     <!-- Questions List -->
     <section id="questions-container" class="questions-grid"></section>
+
+    <!-- Submit Quiz Bar (locked until all questions are answered) -->
+    <section id="submit-bar" class="submit-bar no-print">
+      <div class="submit-info">
+        <span id="submit-status-text">🔒 Answer all 30 questions to unlock Submit (0 / 30 answered)</span>
+      </div>
+      <button id="btn-submit-quiz" class="btn btn-submit" disabled>✅ Submit Quiz</button>
+    </section>
 
     <!-- Print-only Answer Key -->
     <section id="print-answer-key" class="print-only answer-key-section"></section>
@@ -150,8 +160,9 @@
     </div>
   </div>
 
-  <script src="data/core_topics.js?v=20261203"></script>
-  <script src="data/topic_generator.js?v=20261203"></script>
-  <script src="app.js?v=20261203"></script>
+  <script src="data/core_topics.js?v=20261203b"></script>
+  <script src="data/refresh_sets.js?v=20261203b"></script>
+  <script src="data/topic_generator.js?v=20261203b"></script>
+  <script src="app.js?v=20261203b"></script>
 </body>
 </html>
